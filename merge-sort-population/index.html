@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MergeSort Population Analyzer — Recursive vs Iterative Merge Sort</title>
+  <meta name="description" content="Interactive algorithm complexity analyzer comparing Recursive (Top-Down) and Iterative (Bottom-Up) Merge Sort on official Indonesian population data (BPS 2015–2020)." />
+
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- External Libraries: Chart.js & Papa Parse -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
+</head>
+<body>
+  <!-- Sticky Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#home" class="brand" aria-label="MergeSort Population Analyzer Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M7 16l4-6 4 4 5-8" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>MergeSort</strong>
+          <span class="brand-sub">Population Analyzer</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main Navigation">
+        <a href="#home" class="nav-link active" data-section="home">Home</a>
+        <a href="#dataset" class="nav-link" data-section="dataset">Dataset</a>
+        <a href="#sorting" class="nav-link" data-section="sorting">Sorting</a>
+        <a href="#performance" class="nav-link" data-section="performance">Performance</a>
+        <a href="#algorithms" class="nav-link" data-section="algorithms">Algorithms</a>
+        <a href="#about" class="nav-link" data-section="about">About</a>
+      </nav>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Global Error / Status Toast -->
+  <div id="globalAlert" class="global-alert hidden" role="alert" aria-live="polite">
+    <div class="container global-alert-inner">
+      <span id="globalAlertMessage"></span>
+      <button type="button" id="globalAlertClose" class="alert-close" aria-label="Dismiss notification">&times;</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. HOME / HERO SECTION -->
+    <section id="home" class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <div class="eyebrow-badge">
+              <span class="pulse-dot"></span>
+              <span>Analysis of Algorithm Complexity · Telkom University</span>
+            </div>
+
+            <h1 class="hero-title">Recursive vs Iterative Merge Sort</h1>
+            <p class="hero-subtitle">Analyzing Algorithm Performance Through Indonesian Population Data</p>
+            <p class="hero-description">
+              Explore and compare the efficiency of Recursive and Iterative Merge Sort using official Indonesian population data from Badan Pusat Statistik.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#sorting" class="btn btn-accent">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                <span>Start Sorting</span>
+              </a>
+              <a href="#performance" class="btn btn-outline-light">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span>Run Performance Test</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-metrics-grid" aria-label="Dataset and Algorithm Overview Statistics">
+            <div class="metric-card metric-card-dark">
+              <span class="metric-label">Population Records</span>
+              <strong class="metric-value mono" id="heroStatRecords">—</strong>
+              <span class="metric-meta">Loaded from CSV</span>
+            </div>
+            <div class="metric-card metric-card-dark">
+              <span class="metric-label">Provinces</span>
+              <strong class="metric-value mono" id="heroStatProvinces">—</strong>
+              <span class="metric-meta">Independent Regions</span>
+            </div>
+            <div class="metric-card metric-card-dark">
+              <span class="metric-label">Dataset Period</span>
+              <strong class="metric-value mono" id="heroStatYears">—</strong>
+              <span class="metric-meta">BPS Projection Data</span>
+            </div>
+            <div class="metric-card metric-card-dark">
+              <span class="metric-label">Implementations</span>
+              <strong class="metric-value mono">2</strong>
+              <span class="metric-meta">Top-Down &amp; Bottom-Up</span>
+            </div>
+            <div class="metric-card metric-card-accent hero-metric-wide">
+              <div>
+                <span class="metric-label">Theoretical Time Complexity</span>
+                <strong class="metric-value mono">O(n log n)</strong>
+              </div>
+              <span class="metric-meta">Best · Average · Worst Case (&Theta;(n log n))</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DATASET SECTION -->
+    <section id="dataset" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">01 / Official Data</span>
+            <h2 class="section-title">Population Dataset</h2>
+            <p class="section-lead">
+              Primary dataset sourced from <strong>Badan Pusat Statistik (BPS)</strong> — <em>Jumlah Penduduk Hasil Proyeksi Menurut Provinsi dan Jenis Kelamin</em>. Population values represent individual persons.
+            </p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="btn btn-secondary" id="downloadOriginalCsvBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download Original CSV</span>
+            </button>
+            <label class="btn btn-primary upload-label" for="csvUploadInput">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Upload CSV</span>
+              <input type="file" id="csvUploadInput" accept=".csv,text/csv" hidden />
+            </label>
+            <button type="button" class="btn btn-ghost" id="restoreDefaultCsvBtn">Restore Default</button>
+          </div>
+        </div>
+
+        <!-- Dataset Summary Stats -->
+        <div class="stats-row-5">
+          <div class="stat-box">
+            <span class="stat-box-label">Total Records</span>
+            <strong class="stat-box-value mono" id="dsStatTotalRecords">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">Total Provinces</span>
+            <strong class="stat-box-value mono" id="dsStatTotalProvinces">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">Available Years</span>
+            <strong class="stat-box-value mono" id="dsStatYears">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">Records / Year</span>
+            <strong class="stat-box-value mono" id="dsStatPerYear">—</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">Data Source</span>
+            <strong class="stat-box-value">
+              <a href="https://www.bps.go.id/" target="_blank" rel="noopener noreferrer" class="source-link">
+                BPS Indonesia
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </a>
+            </strong>
+          </div>
+        </div>
+
+        <!-- Table Controls -->
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-group toolbar-search">
+              <label for="datasetSearchInput" class="sr-only">Search by province name</label>
+              <input type="text" id="datasetSearchInput" class="input" placeholder="Search by province name (e.g., JAWA BARAT, PAPUA)..." />
+            </div>
+
+            <div class="toolbar-group">
+              <label for="datasetYearFilter" class="control-inline-label">Year:</label>
+              <select id="datasetYearFilter" class="select">
+                <option value="ALL">All Years</option>
+              </select>
+            </div>
+
+            <div class="toolbar-group">
+              <label for="datasetRowsPerPage" class="control-inline-label">Rows:</label>
+              <select id="datasetRowsPerPage" class="select">
+                <option value="10">10</option>
+                <option value="20" selected>20</option>
+                <option value="34">34</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+
+            <div class="toolbar-status">
+              <span class="badge-count" id="datasetRemainingCount">Showing 0 records</span>
+            </div>
+          </div>
+
+          <!-- Dataset Table -->
+          <div class="table-wrapper">
+            <table class="data-table" id="datasetTable">
+              <thead>
+                <tr>
+                  <th class="col-num">No.</th>
+                  <th>Province</th>
+                  <th class="col-year">Year</th>
+                  <th class="col-pop">Population</th>
+                </tr>
+              </thead>
+              <tbody id="datasetTableBody">
+                <tr>
+                  <td colspan="4" class="table-empty">Loading population dataset...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-bar" id="datasetPagination">
+            <span class="pagination-info" id="datasetPaginationInfo">Page 1 of 1</span>
+            <div class="pagination-buttons">
+              <button type="button" class="btn btn-sm btn-secondary" id="dsPrevPageBtn">Previous</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="dsNextPageBtn">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SORTING LABORATORY SECTION -->
+    <section id="sorting" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">02 / Experiment Lab</span>
+            <h2 class="section-title">Sorting Laboratory</h2>
+            <p class="section-lead">
+              Configure sorting parameters, execute manual Merge Sort implementations on non-mutated dataset slices, and inspect correctness verification.
+            </p>
+          </div>
+        </div>
+
+        <!-- Lab Configuration -->
+        <div class="panel control-panel">
+          <div class="controls-grid">
+            <div class="form-field">
+              <label for="sortAlgorithmSelect" class="field-label">Algorithm Selection</label>
+              <select id="sortAlgorithmSelect" class="select">
+                <option value="recursive">Recursive Merge Sort (Top-Down)</option>
+                <option value="iterative">Iterative Merge Sort (Bottom-Up)</option>
+                <option value="both" selected>Compare Both Algorithms</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="sortYearSelect" class="field-label">Dataset Selection</label>
+              <select id="sortYearSelect" class="select">
+                <option value="ALL">All Years</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="sortOrderSelect" class="field-label">Sorting Order</label>
+              <select id="sortOrderSelect" class="select">
+                <option value="asc">Ascending — Smallest to Largest</option>
+                <option value="desc">Descending — Largest to Smallest</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="sortSizeSelect" class="field-label">Input Size (n)</label>
+              <div class="size-input-group">
+                <select id="sortSizeSelect" class="select"></select>
+                <input type="number" id="sortCustomSizeInput" class="input input-compact" min="1" placeholder="Custom n" aria-label="Custom input size" />
+              </div>
+              <span class="field-hint" id="sortMaxAvailableHint">Max available: — records</span>
+            </div>
+          </div>
+
+          <div class="control-actions">
+            <button type="button" class="btn btn-accent" id="runSortingBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>Run Sorting</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="compareAlgorithmsBtn">
+              <span>Compare Algorithms</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="resetSortingBtn">Reset</button>
+          </div>
+        </div>
+
+        <!-- Sorting Results & Verification -->
+        <div id="sortingResultsContainer" class="results-stack hidden">
+          <div class="results-meta-grid">
+            <div class="stat-box">
+              <span class="stat-box-label">Selected Algorithm</span>
+              <strong class="stat-box-value" id="resAlgorithmLabel">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Sorting Order</span>
+              <strong class="stat-box-value" id="resOrderLabel">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Input Size (n)</span>
+              <strong class="stat-box-value mono" id="resInputSizeLabel">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Execution Time</span>
+              <strong class="stat-box-value mono accent-text" id="resExecTimeLabel">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Time Complexity</span>
+              <strong class="stat-box-value mono">&Theta;(n log n)</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Sorting Status</span>
+              <strong class="stat-box-value" id="resStatusLabel">—</strong>
+            </div>
+          </div>
+
+          <!-- Correctness Verification Banner -->
+          <div class="verification-card" id="verificationCard">
+            <div class="verification-item">
+              <span class="verification-label">Sorting Validation</span>
+              <span class="verification-badge" id="verifOrderBadge">—</span>
+            </div>
+            <div class="verification-item">
+              <span class="verification-label">Record Integrity</span>
+              <span class="verification-badge" id="verifIntegrityBadge">—</span>
+            </div>
+            <div class="verification-item" id="verifCompareRow">
+              <span class="verification-label">Algorithm Output Comparison</span>
+              <span class="verification-badge" id="verifCompareBadge">—</span>
+            </div>
+          </div>
+
+          <!-- Input vs Sorted Comparison Tables -->
+          <div class="panel">
+            <div class="toolbar">
+              <div>
+                <h3 class="panel-subtitle">Input Data vs. Sorted Output</h3>
+                <p class="panel-caption">Original records remain untouched; sorted output preserves exact province-year-population associations.</p>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-sm btn-secondary" id="exportSortedCsvBtn">Export Sorted CSV</button>
+              </div>
+            </div>
+
+            <div class="comparison-tables-grid">
+              <div>
+                <h4 class="table-subhead">Original Input Slice</h4>
+                <div class="table-wrapper">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th class="col-num">No.</th>
+                        <th>Province</th>
+                        <th class="col-year">Year</th>
+                        <th class="col-pop">Population</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inputSliceTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="table-subhead">Sorted Result</h4>
+                <div class="table-wrapper">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th class="col-num">Rank</th>
+                        <th>Province</th>
+                        <th class="col-year">Year</th>
+                        <th class="col-pop">Population</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sortedResultTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="pagination-bar" id="sortedPagination">
+              <span class="pagination-info" id="sortedPaginationInfo">Page 1 of 1</span>
+              <div class="pagination-buttons">
+                <button type="button" class="btn btn-sm btn-secondary" id="sortedPrevBtn">Previous</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="sortedNextBtn">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALGORITHM VISUALIZATION -->
+        <div class="panel viz-panel" id="visualizationPanel">
+          <div class="viz-header">
+            <div>
+              <span class="section-tag">Interactive Step-by-Step</span>
+              <h3 class="panel-subtitle">Algorithm Visualization</h3>
+              <p class="panel-caption">
+                Visualizing real Merge Sort operations on a subset of 5–20 records. Visualization logic is strictly isolated from benchmark timing.
+              </p>
+            </div>
+            <div class="viz-config-inline">
+              <label for="vizAlgoSelect" class="control-inline-label">Mode:</label>
+              <select id="vizAlgoSelect" class="select">
+                <option value="recursive">Recursive (Top-Down)</option>
+                <option value="iterative">Iterative (Bottom-Up)</option>
+              </select>
+
+              <label for="vizCountInput" class="control-inline-label">Records (5–20):</label>
+              <input type="number" id="vizCountInput" class="input input-compact" min="5" max="20" value="10" />
+            </div>
+          </div>
+
+          <div class="viz-controls">
+            <div class="viz-btn-group">
+              <button type="button" class="btn btn-sm btn-accent" id="vizPlayBtn">Play</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="vizPauseBtn" disabled>Pause</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="vizPrevBtn">Previous Step</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="vizNextBtn">Next Step</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="vizResetBtn">Reset</button>
+            </div>
+
+            <div class="viz-speed-group">
+              <label for="vizSpeedRange" class="control-inline-label">Speed:</label>
+              <input type="range" id="vizSpeedRange" min="100" max="1500" step="100" value="600" />
+              <span class="mono speed-label" id="vizSpeedLabel">600 ms</span>
+            </div>
+          </div>
+
+          <div class="viz-status-bar">
+            <span class="viz-phase-badge mono" id="vizPhaseBadge">INIT</span>
+            <p class="viz-step-desc" id="vizStepDescription">Click Play or Next Step to inspect Merge Sort operations.</p>
+            <span class="viz-step-counter mono" id="vizStepCounter">Step 0 / 0</span>
+          </div>
+
+          <div class="viz-stage" id="vizStage" aria-label="Merge Sort Bar Visualization"></div>
+
+          <div class="viz-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-default"></span> Unhighlighted</span>
+            <span class="legend-item"><span class="legend-swatch swatch-active"></span> Active Subarray Range</span>
+            <span class="legend-item"><span class="legend-swatch swatch-accent"></span> Merged / Base Case</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PERFORMANCE BENCHMARK SECTION -->
+    <section id="performance" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">03 / Empirical Evaluation</span>
+            <h2 class="section-title">Performance Analysis</h2>
+            <p class="section-lead">
+              Fair, batched empirical benchmarking using <code>performance.now()</code> with warm-up executions, pre-cloned inputs outside timed intervals, and alternating execution order.
+            </p>
+          </div>
+        </div>
+
+        <!-- Benchmark Configuration -->
+        <div class="panel control-panel">
+          <div class="controls-grid">
+            <div class="form-field">
+              <label for="benchYearSelect" class="field-label">Dataset / Year</label>
+              <select id="benchYearSelect" class="select">
+                <option value="ALL">All Years (Full Dataset)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="benchTrialsInput" class="field-label">Measured Batches (Trials)</label>
+              <input type="number" id="benchTrialsInput" class="input" min="10" max="100" value="15" />
+              <span class="field-hint">Minimum 10 measured batches recommended</span>
+            </div>
+
+            <div class="form-field">
+              <label for="benchOrderSelect" class="field-label">Sorting Order</label>
+              <select id="benchOrderSelect" class="select">
+                <option value="asc">Ascending — Smallest to Largest</option>
+                <option value="desc">Descending — Largest to Smallest</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sizes-selector-wrap">
+            <span class="field-label">Input Sizes (n) — Adapted to Selected Dataset</span>
+            <div class="sizes-checkboxes" id="benchSizesCheckboxes"></div>
+          </div>
+
+          <div class="control-actions">
+            <button type="button" class="btn btn-accent" id="runBenchmarkBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              <span>Run Performance Test</span>
+            </button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelBenchmarkBtn">Cancel Test</button>
+            <button type="button" class="btn btn-ghost" id="resetBenchmarkBtn">Reset Results</button>
+          </div>
+
+          <!-- Progress Indicator -->
+          <div id="benchmarkProgressWrap" class="progress-wrap hidden">
+            <div class="progress-header">
+              <span id="benchmarkProgressText" class="mono">Preparing benchmark...</span>
+              <span id="benchmarkProgressPercent" class="mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="benchmarkProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Benchmark Results Area -->
+        <div id="benchmarkResultsArea" class="results-stack hidden">
+          <!-- Performance Summary Cards -->
+          <div class="summary-grid" id="perfSummaryGrid">
+            <div class="stat-box stat-box-accent">
+              <span class="stat-box-label">Fastest at Max Input (n=<span id="sumMaxNLabel">—</span>)</span>
+              <strong class="stat-box-value" id="sumFastestAlgo">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Recursive at Max (ms)</span>
+              <strong class="stat-box-value mono" id="sumRecMaxMs">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Iterative at Max (ms)</span>
+              <strong class="stat-box-value mono accent-text" id="sumItMaxMs">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Absolute Difference</span>
+              <strong class="stat-box-value mono" id="sumAbsDiff">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Percentage Difference</span>
+              <strong class="stat-box-value mono" id="sumPctDiff">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Input Sizes Tested</span>
+              <strong class="stat-box-value mono" id="sumSizesCount">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Total Benchmark Trials</span>
+              <strong class="stat-box-value mono" id="sumTotalTrials">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Max Input Size Tested</span>
+              <strong class="stat-box-value mono" id="sumMaxSizeTested">—</strong>
+            </div>
+          </div>
+
+          <!-- Empirical Interpretation -->
+          <div class="interpretation-box">
+            <h3 class="panel-subtitle">Empirical Interpretation &amp; Measurement Notes</h3>
+            <p id="perfInterpretationText" class="interpretation-text"></p>
+          </div>
+
+          <!-- Main Performance Chart -->
+          <div class="panel chart-panel">
+            <div class="toolbar">
+              <div>
+                <h3 class="panel-subtitle">Input Size vs. Running Time</h3>
+                <p class="panel-caption">Linear numeric X-axis showing average single-execution running time (ms) across input sizes.</p>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-sm btn-secondary" id="downloadChartPngBtn">Download Chart PNG</button>
+              </div>
+            </div>
+            <div class="chart-canvas-container">
+              <canvas id="performanceChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Normalized Ratio Chart -->
+          <div class="panel chart-panel">
+            <div class="toolbar">
+              <div>
+                <h3 class="panel-subtitle">Normalized Scaling Ratio: Time / (n log&#8322; n)</h3>
+                <p class="panel-caption">Excludes n = 1 (where log&#8322;(1) = 0). Illustrates empirical scaling relative to n log&#8322;(n); does not alone constitute a formal complexity proof.</p>
+              </div>
+            </div>
+            <div class="chart-canvas-container chart-canvas-sm">
+              <canvas id="normalizedChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Performance Results Table -->
+          <div class="panel">
+            <div class="toolbar">
+              <div>
+                <h3 class="panel-subtitle">Benchmark Results Table</h3>
+                <p class="panel-caption">Includes mean, min, max, median, and standard deviation across measured batches.</p>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-sm btn-accent" id="exportBenchmarkCsvBtn">Export Performance CSV</button>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table" id="benchmarkTable">
+                <thead>
+                  <tr>
+                    <th class="col-num">Input Size (n)</th>
+                    <th class="col-pop">Recursive Average Time (ms)</th>
+                    <th class="col-pop">Iterative Average Time (ms)</th>
+                    <th class="col-pop">Difference (ms)</th>
+                    <th>Faster Algorithm</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmarkTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Detailed Dispersion Stats -->
+            <h4 class="table-subhead mt-lg">Detailed Trial Statistics (Min / Max / Median / Std. Dev.)</h4>
+            <div class="table-wrapper">
+              <table class="data-table data-table-compact">
+                <thead>
+                  <tr>
+                    <th>n</th>
+                    <th>Trials</th>
+                    <th>Rec Min / Max (ms)</th>
+                    <th>Rec Median &plusmn; SD (ms)</th>
+                    <th>Iter Min / Max (ms)</th>
+                    <th>Iter Median &plusmn; SD (ms)</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmarkStatsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ALGORITHM INFORMATION SECTION -->
+    <section id="algorithms" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">04 / Theoretical Foundation</span>
+            <h2 class="section-title">Understanding Merge Sort</h2>
+            <p class="section-lead">
+              A comparison-based, stable sorting algorithm built on the <strong>Divide and Conquer</strong> paradigm with guaranteed &Theta;(n log n) asymptotic running time.
+            </p>
+          </div>
+        </div>
+
+        <div class="algo-overview-grid">
+          <div class="panel">
+            <h3 class="panel-subtitle">Recursive Merge Sort (Top-Down)</h3>
+            <p class="algo-desc">
+              Divides the input array into two halves recursively until reaching subarrays of size 1 (base case), then merges sorted halves back together. Governed by the recurrence <code>T(n) = 2T(n/2) + &Theta;(n)</code>.
+            </p>
+            <pre class="code-block"><code>function recursiveMergeSort(arr, order):
+  if length(arr) &lt;= 1:
+    return copy(arr)
+  mid = floor(length(arr) / 2)
+  left = recursiveMergeSort(arr[0..mid-1], order)
+  right = recursiveMergeSort(arr[mid..n-1], order)
+  return merge(left, right, order)</code></pre>
+            <div class="pros-cons">
+              <p><strong>Advantages:</strong> Clean divide-and-conquer structure, stable, predictable &Theta;(n log n) performance.</p>
+              <p><strong>Limitations:</strong> Uses O(log n) call stack frames and O(n) auxiliary merge memory.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-subtitle">Iterative Merge Sort (Bottom-Up)</h3>
+            <p class="algo-desc">
+              Eliminates recursion by starting with subarrays of size 1 and iteratively merging adjacent pairs while doubling the subarray size (1 &rarr; 2 &rarr; 4 &rarr; 8 &rarr; ...) on each pass.
+            </p>
+            <pre class="code-block"><code>function iterativeMergeSort(arr, order):
+  n = length(arr)
+  current = copy(arr)
+  for size = 1; size &lt; n; size = size * 2:
+    for leftStart = 0; leftStart &lt; n; leftStart += 2 * size:
+      mid = min(leftStart + size, n)
+      rightEnd = min(leftStart + 2 * size, n)
+      if mid &lt; rightEnd:
+        merged = merge(current[leftStart..mid-1], current[mid..rightEnd-1], order)
+        copy merged into current[leftStart..rightEnd-1]
+  return current</code></pre>
+            <div class="pros-cons">
+              <p><strong>Advantages:</strong> O(1) recursion stack space, avoids function-call recursion overhead.</p>
+              <p><strong>Limitations:</strong> Slightly more complex index boundary handling; still requires O(n) auxiliary merge memory.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complexity Comparison Table -->
+        <div class="panel mt-lg">
+          <h3 class="panel-subtitle">Theoretical Complexity Comparison</h3>
+          <div class="table-wrapper mt-sm">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Characteristic</th>
+                  <th>Recursive Merge Sort</th>
+                  <th>Iterative Merge Sort</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Approach</strong></td>
+                  <td>Top-Down</td>
+                  <td>Bottom-Up</td>
+                </tr>
+                <tr>
+                  <td><strong>Recursion</strong></td>
+                  <td>Yes</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td><strong>Best Case</strong></td>
+                  <td class="mono">&Theta;(n log n)</td>
+                  <td class="mono">&Theta;(n log n)</td>
+                </tr>
+                <tr>
+                  <td><strong>Average Case</strong></td>
+                  <td class="mono">&Theta;(n log n)</td>
+                  <td class="mono">&Theta;(n log n)</td>
+                </tr>
+                <tr>
+                  <td><strong>Worst Case</strong></td>
+                  <td class="mono">&Theta;(n log n)</td>
+                  <td class="mono">&Theta;(n log n)</td>
+                </tr>
+                <tr>
+                  <td><strong>Auxiliary Space</strong></td>
+                  <td class="mono">O(n)</td>
+                  <td class="mono">O(n)</td>
+                </tr>
+                <tr>
+                  <td><strong>Recursion Stack</strong></td>
+                  <td class="mono">O(log n)</td>
+                  <td class="mono">O(1)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ABOUT PROJECT SECTION -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">05 / Project Metadata</span>
+            <h2 class="section-title">About Project</h2>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <div class="panel">
+            <h3 class="panel-subtitle">Academic Details</h3>
+            <dl class="detail-list">
+              <div class="detail-row">
+                <dt>Project Title</dt>
+                <dd>Performance Comparison of Recursive and Iterative Merge Sort for Indonesian Population Data</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Course</dt>
+                <dd>Analysis of Algorithm Complexity</dd>
+              </div>
+              <div class="detail-row">
+                <dt>University</dt>
+                <dd>Telkom University</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Dataset Source</dt>
+                <dd>
+                  Badan Pusat Statistik (BPS) —
+                  <a href="https://www.bps.go.id/" target="_blank" rel="noopener noreferrer" class="source-link">https://www.bps.go.id/</a>
+                </dd>
+              </div>
+              <div class="detail-row">
+                <dt>Dataset Period</dt>
+                <dd>2015–2020</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-subtitle">Student Information</h3>
+            <dl class="detail-list">
+              <div class="detail-row">
+                <dt>Name</dt>
+                <dd class="mono">Mochammad Randi Sangaji</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Student ID</dt>
+                <dd class="mono">103012400139</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Class</dt>
+                <dd class="mono">IF 49 INT</dd>
+              </div>
+              <div class="detail-row">
+                <dt>GitHub Repository</dt>
+                <dd class="mono">https://github.com/randisangaji/AnalysisOfAlgorithm_FinalProject.git</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>MergeSort Population Analyzer &middot; Analysis of Algorithm Complexity &middot; Telkom University</p>
+      <p>Dataset: Badan Pusat Statistik (2015–2020)</p>
+    </div>
+  </footer>
+
+  <!-- Application Modules -->
+  <script src="js/dataset.js" defer></script>
+  <script src="js/algorithms.js" defer></script>
+  <script src="js/benchmark.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
