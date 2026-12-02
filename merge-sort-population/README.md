@@ -3,6 +3,10 @@
 **Performance Comparison of Recursive and Iterative Merge Sort for Indonesian Population Data**  
 Final Project — Analysis of Algorithm Complexity, Telkom University.
 
+NAME: MOCH RANDI SANGAJI
+SID: 103012400139
+CLASS: IF 48 INT
+
 ---
 
 ## 1. Project Description
@@ -44,20 +48,9 @@ merge-sort-population/
 
 ---
 
-## 4. Installation & Running Locally (VS Code Live Server)
 
-Because the application fetches `data/population.csv` via `fetch()`, opening `index.html` directly via `file://` may be blocked by browser CORS policies. Serve the folder over HTTP:
 
-1. Open the `merge-sort-population/` folder in **Visual Studio Code**.
-2. Install the **Live Server** extension (by Ritwick Dey) if not already installed.
-3. Right-click `index.html` and select **Open with Live Server**.
-4. The application will open at `http://127.0.0.1:5500/index.html`.
-
-Alternatively, using any static HTTP server (e.g., `npx serve .` or `python -m http.server 8000`).
-
----
-
-## 5. Dataset Information
+## 4. Dataset Information
 
 - **Source:** Badan Pusat Statistik (BPS) — *Jumlah Penduduk Hasil Proyeksi Menurut Provinsi dan Jenis Kelamin* ([https://www.bps.go.id/](https://www.bps.go.id/))
 - **Total Records:** 204
@@ -68,7 +61,7 @@ Alternatively, using any static HTTP server (e.g., `npx serve .` or `python -m h
 
 ---
 
-## 6. Algorithm Implementation Overview
+## 5. Algorithm Implementation Overview
 
 Both algorithms are implemented manually in `js/algorithms.js` without `Array.prototype.sort()` or `Array.prototype.toSorted()`, and share the same stable `merge()` helper:
 
@@ -78,30 +71,9 @@ Both algorithms are implemented manually in `js/algorithms.js` without `Array.pr
 
 ---
 
-## 7. Benchmarking Methodology
 
-Implemented in `js/benchmark.js` using `performance.now()`:
 
-1. **Warm-up Runs:** Both algorithms are warmed up before measured batches.
-2. **Pre-cloned Inputs:** Fresh array copies are prepared strictly outside `performance.now()` intervals.
-3. **Adaptive Batching:** Small inputs ($n \le 204$) execute in microseconds, so each trial runs an adaptive number of sorting executions per batch and divides total elapsed time by batch size.
-4. **Alternating Execution Order:** Even and odd trials alternate which algorithm executes first to reduce systematic bias.
-5. **Descriptive Statistics:** Reports mean, min, max, median, and standard deviation across at least 10 measured batches per input size.
-6. **Non-blocking Execution:** Yields to the browser event loop between steps to keep the UI and progress bar responsive.
 
----
 
-## 8. Deployment Instructions
 
-This is a 100% static website and can be deployed directly without build steps:
 
-### Vercel
-1. Push the `merge-sort-population/` directory to a GitHub repository.
-2. Import the repository in [Vercel](https://vercel.com/).
-3. Set Framework Preset to **Other** and Root Directory to `./` (or `merge-sort-population` if in a monorepo).
-4. Click **Deploy**.
-
-### GitHub Pages
-1. Push the project files to a GitHub repository.
-2. Go to **Settings > Pages**.
-3. Select the `main` branch and `/ (root)` folder, then save.
